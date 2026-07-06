@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library Manager</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+        padding: 40px;
+      }
+
+      .app {
+        max-width: 700px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+      }
+
+      form {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 30px;
+      }
+
+      input,
+      select,
+      button {
+        padding: 10px;
+        font-size: 16px;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      .book {
+        background: #fafafa;
+        padding: 15px;
+        margin-bottom: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+
+      .actions {
+        margin-top: 10px;
+      }
+
+      button {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="app">
+      <h1>Library Manager</h1>
+
+      <form id="bookForm">
+        <input type="text" id="title" placeholder="Book Title" />
+
+        <input type="text" id="author" placeholder="Author" />
+
+        <input type="text" id="genre" placeholder="Genre" />
+
+        <select id="status">
+          <option value="unread">Unread</option>
+          <option value="read">Read</option>
+        </select>
+
+        <select id="format">
+          <option value="">Select Format</option>
+          <option value="pdf">PDF</option>
+          <option value="epub">EPUB</option>
+          <option value="mobi">MOBI</option>
+        </select>
+
+        <button type="submit">Add Book</button>
+      </form>
+
+      <h2>Total Books: <span id="count">0</span></h2>
+
+      <ul id="bookList"></ul>
+    </main>
+
+    <script>
+
+      const form = document.getElementById("bookForm");
+
+      const titleInput = document.getElementById("title");
+      const authorInput = document.getElementById("author");
+      const genreInput = document.getElementById("genre");
+      const statusInput = document.getElementById("status");
+      const formatInput = document.getElementById("format");
+
+      const bookList = document.getElementById("bookList");
+      const countText = document.getElementById("count");
+
+      const books = [];
+
+      class Book {
+        constructor(title, author, genre, status = "unread") {
+          this.title = title;
+          this.author = author;
+          this.genre = genre;
+          this.status = status;
+        }
+
+        toggleStatus() {
+          if (this.status === "read") {
+            this.status = "unread";
+          } else {
+            this.status = "read";
+          }
+        }
+
+        static countBooks(bookArray) {
+          return bookArray.length;
+        }
+      }
+
+      class EBook extends Book {
+        constructor(title, author, genre, status, format) {
+          super(title, author, genre, status);
+
+          this.format = format;
+        }
+      }
+
+      function renderBooks() {
+        // clear old UI
+        bookList.innerHTML = "";
+
+        // loop through array
+        books.forEach((book, index) => {
+          const li = document.createElement("li");
+
+          li.classList.add("book");
+
+          li.innerHTML = `
+            <h3>${book.title}</h3>
+
+            <p>
+              ${book.author} • ${book.genre}
+            </p>
+
+            <p>
+              Format: ${book.format}
+            </p>
+
+            <p>
+              Status: ${book.status}
+            </p>
+
+            <div class="actions">
+              <button class="toggle-btn">
+                Toggle Status
+              </button>
+
+              <button class="delete-btn">
+                Delete
+              </button>
+            </div>
+          `;
+
+          const toggleBtn = li.querySelector(".toggle-btn");
+
+          toggleBtn.addEventListener("click", () => {
+            book.toggleStatus();
+
+            renderBooks();
+          });
+
+          const deleteBtn = li.querySelector(".delete-btn");
+
+          deleteBtn.addEventListener("click", () => {
+            books.splice(index, 1);
+
+            renderBooks();
+          });
+
+          bookList.appendChild(li);
+        });
+
+        // update total count
+        countText.textContent = Book.countBooks(books);
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        // get values
+        const title = titleInput.value.trim();
+        const author = authorInput.value.trim();
+        const genre = genreInput.value.trim();
+        const status = statusInput.value;
+        const format = formatInput.value;
+
+        // validation
+        if (
+          title === "" ||
+          author === "" ||
+          genre === "" ||
+          format === ""
+        ) {
+          alert("Please fill all fields");
+
+          return;
+        }
+
+        // create object
+        const newBook = new EBook(
+          title,
+          author,
+          genre,
+          status,
+          format,
+        );
+
+        // store object in array
+        books.push(newBook);
+
+        // update UI
+        renderBooks();
+
+        // clear form
+        form.reset();
+      });
+    </script>
+  </body>
+</html>
